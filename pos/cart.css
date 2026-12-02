@@ -1,0 +1,13 @@
+body:has(.register) #main{width:min(97%,1820px)}
+.register{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,26vw,410px);gap:20px;align-items:start}
+.register h1,.basket h2{margin:0}.register-head,.basket-head,.basket-total,.qty-control{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.register-head form{width:min(52%,420px)}.sale-groups{display:flex;gap:7px;overflow:auto;padding:16px 0}
+.sale-groups button,.qty-control,.basket button:not(.primary){border:1px solid #d5dfd7;background:white;color:#19483b;border-radius:20px;padding:5px 12px;white-space:nowrap}
+.sale-groups [aria-pressed=true]{background:#19483b;color:white}#productTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
+.product-tile{overflow:hidden;text-align:start;padding:0 0 12px;background:white;color:#193e31;border:1px solid #d7e1d8;border-radius:14px;min-height:145px}
+.product-tile:disabled{opacity:.57}.product-tile:not(:disabled):hover{border-color:#276b4e}.product-tile strong,.product-tile>span:last-child{display:block;margin:4px 12px 0}
+.tile-art{background:#edf2eb;display:grid;place-items:center;position:relative;height:87px;color:#72947d}.tile-art svg{width:32px;height:32px}.tile-art small{position:absolute;top:6px;right:9px;color:#43694f;font-size:.7rem}
+.basket{position:sticky;top:10px;display:flex;flex-direction:column;max-height:calc(100dvh - 20px);background:white;border:1px solid #d5dfd7;border-radius:16px;overflow:auto}
+.basket-head,.basket-fields,.basket footer{padding:14px}.basket-head small{font-size:.85rem}.basket-items{overflow:auto;min-height:70px}.basket-row{display:flex;gap:7px;align-items:center;padding:9px;border-top:1px solid #edf2eb;font-size:.86rem}.basket-row>div:first-child{flex:1}.basket-row small{display:block}.basket .qty-control,.basket .basket-row button{padding:2px 6px}
+.basket-fields{background:#f6f8f5}.basket-fields fieldset{margin:0 0 12px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:5px;border:1px solid #dce5dc;border-radius:9px}.basket-fields fieldset label{min-width:0;font-size:.8rem}.basket-fields :disabled{cursor:default}.basket footer{position:sticky;bottom:0;background:white;border-top:1px solid #d5dfd7}.basket footer button{width:100%;margin-top:7px}.basket footer p{margin:0;color:#9d3728}
+@media(max-width:760px){.register{grid-template-columns:1fr}.basket{position:static;max-height:none}#productTiles{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}}

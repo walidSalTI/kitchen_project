@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصفير الحركات القديمة | مقصف</title>
+<style>
+  body { max-width: 38rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.7 system-ui; color: #19483b; }
+  button { font: inherit; padding: .4rem .8rem; }
+</style>
+<h1>تصفير الحركات القديمة</h1>
+<p id="status" role="status"></p>
+<button id="reset" hidden>تصفير الحركات القديمة</button>
+<button id="restore" hidden>استعادة الحركات والأرصدة السابقة</button>
+<a href="./#accounts">العودة إلى دليل الحسابات</a>
+<script>
+const key = 'maqsaf-workbench-v4';
+const backupKey = key + '-before-20261129-accounting-reset';
+const cutoff = Date.parse('2026-11-29T11:36:40Z');
+const status = document.getElementById('status');
+const reset = document.getElementById('reset');
+const restore = document.getElementById('restore');
+const allowedOrigin = location.origin === 'http://127.0.0.1:5500';
+
+function prepare(raw) {
+  if (!raw) return { message: 'ما في بيانات مخزنة على هذا العنوان.' };
+  const book = JSON.parse(raw);
+  if (book.legacyReset === cutoff) return { message: 'تم تصفير الحركات القديمة.' };
+  const records = [...book.events, ...book.lots];
+  const hasStock = Object.values(book.stock).some(Boolean) || Object.values(book.value).some(Boolean);
+  if (!records.length) return { message: hasStock ? 'في أرصدة مخزون بلا تاريخ واضح. يلزم مراجعتها قبل التصفير.' : 'الأرصدة والحركات فارغة بالفعل.' };
+  if (records.some(record => !Number.isFinite(record.at) || record.at >= cutoff)) {
+    return { message: 'في حركات أحدث أو بلا تاريخ واضح. يلزم تحديدها قبل تصفير أي رصيد مرتبط فيها.' };
+  }
+  const zeros = Object.fromEntries(Object.keys(book.catalog).map(id => [id, 0]));
+  const clean = { ...book, stock: zeros, value: zeros, avg: zeros, lastAvg: {}, pending: {}, lots: [], events: [], legacyReset: cutoff };
+  return { clean, message: `جاهز لتصفير ${book.events.length} حركة قديمة و${book.lots.length} دفعة. تبقى أدلة الحسابات والمواد والأسعار محفوظة.` };
+}
+
+function renderReset() {
+  if (!allowedOrigin) {
+    status.textContent = 'التصفير متاح على عنوان النسخة المحلية المحددة.';
+    return;
+  }
+  const raw = localStorage.getItem(key);
+  const result = prepare(raw);
+  const backup = JSON.parse(localStorage.getItem(backupKey));
+  status.textContent = result.message;
+  reset.hidden = !result.clean;
+  restore.hidden = !backup || raw !== backup.after;
+}
+
+async function run(change) {
+  try {
+    if (navigator.locks) await navigator.locks.request(key, change);
+    else change();
+    renderReset();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+reset.onclick = () => run(() => {
+  if (!allowedOrigin) return;
+  const before = localStorage.getItem(key);
+  const { clean } = prepare(before);
+  if (!clean) return;
+  const after = JSON.stringify(clean);
+  localStorage.setItem(backupKey, JSON.stringify({ before, after }));
+  localStorage.setItem(key, after);
+});
+restore.onclick = () => run(() => {
+  if (!allowedOrigin) return;
+  const backup = JSON.parse(localStorage.getItem(backupKey));
+  if (!backup || localStorage.getItem(key) !== backup.after) throw Error('تغيّرت البيانات بعد التصفير. الاستعادة فوق الحركات الجديدة غير متاحة.');
+  localStorage.setItem(key, backup.before);
+});
+renderReset();
+</script>
+</html>
